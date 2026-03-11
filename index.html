@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宝可梦图鉴 | Pokédex</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <div class="pokeball"></div>
+                <h1>宝可梦图鉴</h1>
+            </div>
+            <div class="header-actions">
+                <a href="memory-game.html" class="game-link">🎮 记忆游戏</a>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索宝可梦名称或编号...">
+                    <button id="searchBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="M21 21l-4.35-4.35"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 筛选器 -->
+        <div class="filters">
+            <button class="filter-btn active" data-type="all">全部</button>
+            <button class="filter-btn" data-type="fire">火</button>
+            <button class="filter-btn" data-type="water">水</button>
+            <button class="filter-btn" data-type="grass">草</button>
+            <button class="filter-btn" data-type="electric">电</button>
+            <button class="filter-btn" data-type="psychic">超能</button>
+            <button class="filter-btn" data-type="ice">冰</button>
+            <button class="filter-btn" data-type="dragon">龙</button>
+            <button class="filter-btn" data-type="dark">恶</button>
+            <button class="filter-btn" data-type="fairy">妖精</button>
+        </div>
+
+        <!-- 宝可梦卡片网格 -->
+        <div class="pokemon-grid" id="pokemonGrid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>正在加载宝可梦数据...</p>
+            </div>
+        </div>
+
+        <!-- 加载更多按钮 -->
+        <div class="load-more-container">
+            <button id="loadMoreBtn" class="load-more-btn">加载更多</button>
+        </div>
+
+        <!-- 详情模态框 -->
+        <div id="pokemonModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <!-- 对比模态框 -->
+        <div id="compareModal" class="modal">
+            <div class="modal-content modal-large">
+                <span class="close">&times;</span>
+                <div id="compareBody"></div>
+            </div>
+        </div>
+
+        <!-- 收藏夹侧边栏 -->
+        <div id="favoritesSidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h2>❤️ 我的收藏</h2>
+                <button class="close-sidebar">&times;</button>
+            </div>
+            <div class="sidebar-content" id="favoritesList"></div>
+        </div>
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

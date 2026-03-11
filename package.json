@@ -1,0 +1,22 @@
+{
+  "name": "pokemon-dex",
+  "version": "2.1.0",
+  "description": "宝可梦图鉴 - 现代化的宝可梦信息展示网页应用",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "dev": "npx http-server -p 3000 -c-1 --open"
+  },
+  "keywords": [
+    "pokemon",
+    "pokedex",
+    "memory-game",
+    "web-app"
+  ],
+  "author": "Calvin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}
