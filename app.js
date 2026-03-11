@@ -1,15 +1,93 @@
 // PokeAPI 基础URL
 const API_BASE = 'https://pokeapi.co/api/v2';
 
+// 宝可梦中文名称映射表
+const POKEMON_CHINESE_NAMES = {
+    1: '妙蛙种子', 2: '妙蛙草', 3: '妙蛙花', 4: '小火龙', 5: '火恐龙', 6: '喷火龙',
+    7: '杰尼龟', 8: '卡咪龟', 9: '水箭龟', 10: '绿毛虫', 11: '铁甲蛹', 12: '巴大蝶',
+    13: '独角虫', 14: '铁壳蛹', 15: '大针蜂', 16: '波波', 17: '比比鸟', 18: '大比鸟',
+    19: '小拉达', 20: '拉达', 21: '烈雀', 22: '大嘴雀', 23: '阿柏蛇', 24: '阿柏怪',
+    25: '皮卡丘', 26: '雷丘', 27: '穿山鼠', 28: '穿山王', 29: '尼多兰', 30: '尼多娜',
+    31: '尼多后', 32: '尼多朗', 33: '尼多力诺', 34: '尼多王', 35: '皮皮', 36: '皮可西',
+    37: '六尾', 38: '九尾', 39: '胖丁', 40: '胖可丁', 41: '超音蝠', 42: '大嘴蝠',
+    43: '走路草', 44: '臭臭花', 45: '霸王花', 46: '派拉斯', 47: '派拉斯特', 48: '毛球',
+    49: '摩鲁蛾', 50: '地鼠', 51: '三地鼠', 52: '喵喵', 53: '猫老大', 54: '可达鸭',
+    55: '哥达鸭', 56: '猴怪', 57: '火暴猴', 58: '卡蒂狗', 59: '风速狗', 60: '蚊香蝌蚪',
+    61: '蚊香君', 62: '蚊香泳士', 63: '凯西', 64: '勇基拉', 65: '胡地', 66: '腕力',
+    67: '豪力', 68: '怪力', 69: '喇叭芽', 70: '口呆花', 71: '大食花', 72: '玛瑙水母',
+    73: '毒刺水母', 74: '小拳石', 75: '隆隆石', 76: '隆隆岩', 77: '小火马', 78: '烈焰马',
+    79: '呆呆兽', 80: '呆呆王', 81: '小磁怪', 82: '三合一磁怪', 83: '大葱鸭', 84: '嘟嘟',
+    85: '嘟嘟利', 86: '小海狮', 87: '白海狮', 88: '臭泥', 89: '臭臭泥', 90: '大舌贝',
+    91: '刺甲贝', 92: '鬼斯', 93: '鬼斯通', 94: '耿鬼', 95: '大岩蛇', 96: '催眠貘',
+    97: '引梦貘人', 98: '大钳蟹', 99: '巨钳蟹', 100: '霹雳电球', 101: '顽皮雷弹',
+    102: '蛋蛋', 103: '椰蛋树', 104: '卡拉卡拉', 105: '嘎啦嘎啦', 106: '沙瓦郎', 107: '艾比郎',
+    108: '大舌头', 109: '瓦斯弹', 110: '双弹瓦斯', 111: '独角犀牛', 112: '钻角犀兽', 113: '吉利蛋',
+    114: '蔓藤怪', 115: '袋兽', 116: '墨海马', 117: '海刺龙', 118: '角金鱼', 119: '金鱼王',
+    120: '海星星', 121: '宝石海星', 122: '魔墙人偶', 123: '飞天螳螂', 124: '迷唇姐', 125: '电击兽',
+    126: '鸭嘴火兽', 127: '凯罗斯', 128: '肯泰罗', 129: '鲤鱼王', 130: '暴鲤龙', 131: '拉普拉斯',
+    132: '百变怪', 133: '伊布', 134: '水伊布', 135: '雷伊布', 136: '火伊布', 137: '多边兽',
+    138: '菊石兽', 139: '多刺菊石兽', 140: '太古羽虫', 141: '太古盔甲', 142: '化石翼龙',
+    143: '卡比兽', 144: '急冻鸟', 145: '闪电鸟', 146: '火焰鸟', 147: '迷你龙', 148: '哈克龙',
+    149: '快龙', 150: '超梦', 151: '梦幻',
+    // 第二世代
+    152: '菊草叶', 153: '月桂叶', 154: '大竺葵', 155: '火球鼠', 156: '火岩鼠', 157: '火暴兽',
+    158: '小锯鳄', 159: '蓝鳄', 160: '大力鳄', 161: '尾立', 162: '大尾立', 163: '咕咕',
+    164: '猫头夜鹰', 165: '芭瓢虫', 166: '安瓢虫', 167: '圆丝蛛', 168: '阿利多斯',
+    169: '叉字蝠', 170: '灯泡咕嘟', 171: '电灯怪', 172: '皮丘', 173: '皮宝宝', 174: '宝宝丁',
+    175: '波克比', 176: '波克基古', 177: '天然雀', 178: '天然鸟', 179: '咩利羊', 180: '绵绵',
+    181: '电龙', 182: '美丽花', 183: '玛力露', 184: '玛力露丽', 185: '树才怪', 186: '蚊香蛙皇',
+    187: '毽子草', 188: '毽子花', 189: '毽子绵', 190: '长尾怪手', 191: '向日种子',
+    192: '向日花怪', 193: '蜻蜻蜓', 194: '乌波', 195: '沼王', 196: '太阳伊布', 197: '月亮伊布',
+    198: '黑暗鸦', 199: '河马王', 200: '梦妖', 201: '未知图腾', 202: '果然翁', 203: '麒麟奇',
+    204: '榛果球', 205: '佛烈托斯', 206: '土龙弟弟', 207: '天蝎', 208: '大钢蛇', 209: '布鲁',
+    210: '布鲁皇', 211: '千针鱼', 212: '巨钳螳螂', 213: '壶壶', 214: '赫拉克罗斯', 215: '狃拉',
+    216: '熊宝宝', 217: '圈圈熊', 218: '熔岩虫', 219: '熔岩蜗牛', 220: '小山猪', 221: '长毛猪',
+    222: '太阳珊瑚', 223: '铁炮鱼', 224: '章鱼桶', 225: '信使鸟', 226: '巨翅飞鱼',
+    227: '盔甲鸟', 228: '戴鲁比', 229: '黑鲁加', 230: '刺龙王', 231: '小小象', 232: '顿甲',
+    233: '多边兽Ⅱ', 234: '惊角鹿', 235: '图图犬', 236: '巴尔郎', 237: '柯波朗',
+    238: '迷唇娃', 239: '电击怪', 240: '鸭嘴宝宝', 241: '大奶罐', 242: '幸福蛋',
+    243: '雷公', 244: '炎帝', 245: '水君', 246: '由基拉', 247: '沙基拉', 248: '班基拉斯',
+    249: '洛奇亚', 250: '凤王', 251: '时拉比',
+    // 第三世代
+    252: '木守宫', 253: '森林蜥蜴', 254: '蜥蜴王', 255: '火稚鸡', 256: '力壮鸡', 257: '火焰鸡',
+    258: '水跃鱼', 259: '沼跃鱼', 260: '巨沼怪', 261: '土狼犬', 262: '大狼犬',
+    263: '蛇纹熊', 264: '直冲熊', 265: '刺尾虫', 266: '甲壳茧', 267: '狩猎凤蝶',
+    268: '盾甲茧', 269: '毒粉蛾', 270: '莲叶童子', 271: '莲帽小童', 272: '乐天河童',
+    273: '橡实果', 274: '长鼻叶', 275: '狡猾天狗', 276: '傲骨燕', 277: '大王燕',
+    278: '长翅鸥', 279: '大嘴鸥', 280: '拉鲁拉丝', 281: '奇鲁莉安', 282: '沙奈朵',
+    283: '溜溜糖球', 284: '雨翅蛾', 285: '蘑蘑菇', 286: '斗笠菇', 287: '懒人獭',
+    288: '过动猿', 289: '请假王', 290: '土居忍士', 291: '铁面忍者', 292: '脱壳忍者',
+    293: '咕妞妞', 294: '吼爆弹', 295: '爆音怪', 296: '幕下力士', 297: '铁掌力士',
+    298: '露力丽', 299: '朝北鼻', 300: '向尾喵', 301: '优雅猫', 302: '勾魂眼',
+    303: '大嘴娃', 304: '可可多拉', 305: '可多拉', 306: '波士可多拉', 307: '玛沙那',
+    308: '恰雷姆', 309: '落雷兽', 310: '雷电兽', 311: '正电拍拍', 312: '负电拍拍',
+    313: '电萤虫', 314: '甜甜萤', 315: '毒蔷薇', 316: '溶食兽', 317: '吞食兽',
+    318: '利牙鱼', 319: '巨牙鲨', 320: '吼吼鲸', 321: '吼鲸王', 322: '呆火驼',
+    323: '喷火驼', 324: '煤炭龟', 325: '跳跳猪', 326: '噗噗猪', 327: '晃晃斑',
+    328: '超音波幼虫', 329: '沙漠蜻蜓', 330: '沙漠蜻蜓', 331: '刺球仙人掌', 332: '梦歌仙人掌',
+    333: '青绵鸟', 334: '七夕青鸟', 335: '猫鼬斩', 336: '饭匙蛇', 337: '月石',
+    338: '太阳岩', 339: '泥泥鳅', 340: '鲶鱼王', 341: '龙虾小兵', 342: '铁螯龙虾',
+    343: '天秤偶', 344: '念力土偶', 345: '触手百合', 346: '摇篮百合', 347: '太古羽虫',
+    348: '太古盔甲', 349: '丑丑鱼', 350: '美纳斯', 351: '飘浮泡泡', 352: '变隐龙',
+    353: '怨影娃娃', 354: '诅咒娃娃', 355: '夜巡灵', 356: '彷徨夜灵', 357: '热带龙',
+    358: '风铃铃', 359: '阿勃梭鲁', 360: '小果然', 361: '雪童子', 362: '冰鬼护',
+    363: '海豹球', 364: '海魔狮', 365: '帝牙海狮', 366: '古空棘鱼', 367: '猎斑鱼',
+    368: '樱花鱼', 369: '古空棘鱼', 370: '爱心鱼', 371: '宝贝龙', 372: '甲壳龙',
+    373: '暴飞龙', 374: '铁哑铃', 375: '金属怪', 376: '巨金怪', 377: '雷吉洛克',
+    378: '雷吉艾斯', 379: '雷吉斯奇鲁', 380: '拉帝亚斯', 381: '拉帝欧斯', 382: '盖欧卡',
+    383: '固拉多', 384: '烈空坐', 385: '基拉祈', 386: '代欧奇希斯'
+};
+
 // 状态管理
 let allPokemon = [];
 let displayedPokemon = [];
 let currentOffset = 0;
-const limit = 20;
+const limit = 100; // 默认加载100个
 let currentType = 'all';
 let favorites = [];
 let compareList = [];
 let isDarkMode = false;
+let isLoading = false;
 
 // DOM 元素
 let pokemonGrid, loadMoreBtn, searchInput, searchBtn, modal, modalBody, closeBtn;
@@ -51,6 +129,23 @@ document.addEventListener('DOMContentLoaded', () => {
 function setupEventListeners() {
     // 加载更多按钮
     loadMoreBtn.addEventListener('click', fetchPokemon);
+    
+    // 滚动到底部自动加载更多
+    window.addEventListener('scroll', () => {
+        if (isLoading) return;
+        
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight;
+        const clientHeight = document.documentElement.clientHeight;
+        
+        // 距离底部200px时触发加载
+        if (scrollTop + clientHeight >= scrollHeight - 200) {
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            if (loadMoreBtn && loadMoreBtn.style.display !== 'none') {
+                fetchPokemon();
+            }
+        }
+    });
     
     // 搜索功能
     searchBtn.addEventListener('click', handleSearch);
@@ -115,6 +210,9 @@ function setupEventListeners() {
 
 // 获取宝可梦列表
 async function fetchPokemon() {
+    if (isLoading) return; // 防止重复加载
+    isLoading = true;
+    
     try {
         // 首次加载显示更好的加载提示
         if (currentOffset === 0) {
@@ -122,17 +220,18 @@ async function fetchPokemon() {
                 <div class="loading">
                     <div class="spinner"></div>
                     <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">正在连接PokéAPI...</p>
-                    <p style="margin-top: 10px; color: #999; font-size: 14px;">首次加载可能需要几秒钟</p>
+                    <p style="margin-top: 10px; color: #999; font-size: 14px;">首次加载 ${limit} 只宝可梦</p>
                 </div>
             `;
+        } else {
+            // 加载更多时显示底部加载提示
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = '⏳ 加载中...';
         }
-        
-        loadMoreBtn.disabled = true;
-        loadMoreBtn.textContent = '⏳ 加载中...';
         
         // 设置超时
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
         
         const response = await fetch(`${API_BASE}/pokemon?limit=${limit}&offset=${currentOffset}`, {
             signal: controller.signal
@@ -147,35 +246,43 @@ async function fetchPokemon() {
         const data = await response.json();
         
         // 显示加载进度
-        pokemonGrid.innerHTML = `
-            <div class="loading">
-                <div class="spinner"></div>
-                <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">正在加载 ${data.results.length} 只宝可梦...</p>
-                <p style="margin-top: 10px; color: #999; font-size: 14px;">获取详细数据中</p>
-            </div>
-        `;
+        if (currentOffset === 0) {
+            pokemonGrid.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">正在加载 ${data.results.length} 只宝可梦...</p>
+                    <p style="margin-top: 10px; color: #999; font-size: 14px;">获取详细数据中</p>
+                </div>
+            `;
+        }
         
-        // 批量获取详情,显示进度
+        // 批量获取详情（并行请求优化速度）
         const pokemonDetails = [];
-        for (let i = 0; i < data.results.length; i++) {
-            try {
-                const detail = await fetchPokemonDetails(data.results[i].url);
-                pokemonDetails.push(detail);
-                
-                // 每5个更新一次进度
-                if ((i + 1) % 5 === 0 || i === data.results.length - 1) {
-                    pokemonGrid.innerHTML = `
-                        <div class="loading">
-                            <div class="spinner"></div>
-                            <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">已加载 ${i + 1}/${data.results.length} 只</p>
-                            <div style="margin-top: 15px; width: 200px; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden;">
-                                <div style="width: ${((i + 1) / data.results.length) * 100}%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: width 0.3s;"></div>
-                            </div>
+        const batchSize = 20; // 每批并行请求数量
+        
+        for (let i = 0; i < data.results.length; i += batchSize) {
+            const batch = data.results.slice(i, i + batchSize);
+            const batchResults = await Promise.all(
+                batch.map(item => fetchPokemonDetails(item.url).catch(err => {
+                    console.warn(`加载失败: ${item.name}`, err);
+                    return null;
+                }))
+            );
+            
+            pokemonDetails.push(...batchResults.filter(p => p !== null));
+            
+            // 更新进度
+            const loaded = Math.min(i + batchSize, data.results.length);
+            if (currentOffset === 0) {
+                pokemonGrid.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">已加载 ${loaded}/${data.results.length} 只</p>
+                        <div style="margin-top: 15px; width: 200px; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden;">
+                            <div style="width: ${(loaded / data.results.length) * 100}%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: width 0.3s;"></div>
                         </div>
-                    `;
-                }
-            } catch (err) {
-                console.warn(`加载宝可梦 ${data.results[i].name} 失败:`, err);
+                    </div>
+                `;
             }
         }
         
@@ -189,20 +296,31 @@ async function fetchPokemon() {
         }
         
         currentOffset += limit;
-        loadMoreBtn.disabled = false;
-        loadMoreBtn.textContent = '📦 加载更多';
+        isLoading = false;
         
+        // 更新加载更多按钮
         if (!data.next) {
             loadMoreBtn.style.display = 'none';
+        } else {
+            loadMoreBtn.disabled = false;
+            loadMoreBtn.textContent = '📦 加载更多';
         }
         
-        // 首次加载成功提示
-        if (currentOffset === limit) {
-            console.log(`✅ 成功加载 ${pokemonDetails.length} 只宝可梦`);
+        // 加载完成后隐藏加载动画
+        const loadingEl = document.querySelector('.loading');
+        if (loadingEl && currentOffset === limit) {
+            // 首次加载完成，短暂延迟后移除加载提示
+            setTimeout(() => {
+                const stillLoading = document.querySelector('.loading');
+                if (stillLoading) stillLoading.remove();
+            }, 300);
         }
+        
+        console.log(`✅ 成功加载 ${pokemonDetails.length} 只宝可梦，总计 ${allPokemon.length} 只`);
         
     } catch (error) {
         console.error('获取宝可梦数据失败:', error);
+        isLoading = false;
         
         let errorMessage = '加载失败';
         let errorDetails = error.message;
@@ -276,6 +394,11 @@ async function fetchPokemonDetails(url) {
     }
 }
 
+// 获取宝可梦中文名称
+function getPokemonChineseName(pokemon) {
+    return POKEMON_CHINESE_NAMES[pokemon.id] || pokemon.name;
+}
+
 // 渲染宝可梦卡片
 function renderPokemon(pokemonList, append = false) {
     if (!append) {
@@ -303,6 +426,7 @@ function createPokemonCard(pokemon) {
     
     const isFavorited = favorites.includes(pokemon.id);
     const compareIndex = compareList.findIndex(p => p.id === pokemon.id);
+    const chineseName = getPokemonChineseName(pokemon);
     
     const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
                      pokemon.sprites.front_default || 
@@ -316,10 +440,10 @@ function createPokemonCard(pokemon) {
         <div onclick="showPokemonDetail(allPokemon.find(p => p.id === ${pokemon.id}))">
             <div class="pokemon-number">#${String(pokemon.id).padStart(3, '0')}</div>
             <img src="${imageUrl}" 
-                 alt="${pokemon.name}"
+                 alt="${chineseName}"
                  loading="lazy"
                  onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png'">
-            <div class="pokemon-name">${pokemon.name}</div>
+            <div class="pokemon-name">${chineseName}</div>
             <div class="pokemon-types">${typeBadges}</div>
         </div>
     `;
@@ -334,6 +458,8 @@ async function showPokemonDetail(pokemon) {
     modalBody.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载详情...</p></div>';
     modal.style.display = 'block';
     
+    const chineseName = getPokemonChineseName(pokemon);
+    
     try {
         // 获取物种信息(中文描述)
         const speciesResponse = await fetch(pokemon.species.url);
@@ -344,9 +470,6 @@ async function showPokemonDetail(pokemon) {
             entry => entry.language.name === 'zh-Hans'
         );
         const description = chineseEntry ? chineseEntry.flavor_text.replace(/\f/g, ' ') : '';
-        
-        // 获取中文名称
-        const chineseName = speciesData.names.find(name => name.language.name === 'zh-Hans');
         
         // 获取进化链
         const evolutionChain = await fetchEvolutionChain(speciesData.evolution_chain.url, pokemon.id);
@@ -361,7 +484,7 @@ async function showPokemonDetail(pokemon) {
             <div class="pokemon-detail">
                 <div class="detail-image">
                     <img src="${imageUrl}" 
-                         alt="${pokemon.name}">
+                         alt="${chineseName}">
                     <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
                         <button class="favorite-action-btn ${isFavorited ? 'active' : ''}" onclick="toggleFavorite(${pokemon.id}); showPokemonDetail(allPokemon.find(p => p.id === ${pokemon.id}))">
                             ${isFavorited ? '❤️ 已收藏' : '🤍 收藏'}
@@ -372,7 +495,7 @@ async function showPokemonDetail(pokemon) {
                     </div>
                 </div>
                 <div class="detail-info">
-                    <h2>${chineseName ? chineseName.name : pokemon.name}</h2>
+                    <h2>${chineseName}</h2>
                     <div class="detail-number">#${String(pokemon.id).padStart(3, '0')}</div>
                     <div class="pokemon-types">
                         ${pokemon.types.map(t => 
@@ -407,7 +530,7 @@ async function showPokemonDetail(pokemon) {
                     ${evolutionChain.map((evo, index) => `
                         <div class="evolution-item" onclick="loadAndShowPokemon(${evo.id})">
                             <img src="${evo.image}" alt="${evo.name}">
-                            <div style="font-weight: 600;">${evo.name}</div>
+                            <div style="font-weight: 600;">${POKEMON_CHINESE_NAMES[evo.id] || evo.name}</div>
                             <div style="color: #999; font-size: 12px;">#${String(evo.id).padStart(3, '0')}</div>
                         </div>
                         ${index < evolutionChain.length - 1 ? '<div class="evolution-arrow">→</div>' : ''}
@@ -417,13 +540,46 @@ async function showPokemonDetail(pokemon) {
         `;
     } catch (error) {
         console.error('加载详情失败:', error);
+        // 使用中文名称显示基本信息
+        const isFavorited = favorites.includes(pokemon.id);
+        const compareIndex = compareList.findIndex(p => p.id === pokemon.id);
+        const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
+                         pokemon.sprites.front_default;
+        
         modalBody.innerHTML = `
-            <div style="text-align: center; padding: 40px;">
-                <p style="color: #ff4757; font-weight: 600;">❌ 加载详情失败</p>
-                <p style="margin-top: 10px; color: #666;">${error.message}</p>
-                <button onclick="modal.style.display = 'none'" style="margin-top: 20px; padding: 10px 20px; border: none; border-radius: 10px; background: #667eea; color: white; cursor: pointer;">
-                    关闭
-                </button>
+            <div class="pokemon-detail">
+                <div class="detail-image">
+                    <img src="${imageUrl}" alt="${chineseName}">
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                        <button class="favorite-action-btn ${isFavorited ? 'active' : ''}" onclick="toggleFavorite(${pokemon.id}); showPokemonDetail(allPokemon.find(p => p.id === ${pokemon.id}))">
+                            ${isFavorited ? '❤️ 已收藏' : '🤍 收藏'}
+                        </button>
+                        <button class="compare-action-btn ${compareIndex !== -1 ? 'selected' : ''}" onclick="toggleCompare(${pokemon.id})">
+                            ${compareIndex !== -1 ? `⚔️ 对比中 #${compareIndex + 1}` : '⚔️ 加入对比'}
+                        </button>
+                    </div>
+                </div>
+                <div class="detail-info">
+                    <h2>${chineseName}</h2>
+                    <div class="detail-number">#${String(pokemon.id).padStart(3, '0')}</div>
+                    <div class="pokemon-types">
+                        ${pokemon.types.map(t => 
+                            `<span class="type-badge type-${t.type.name}">${getTypeName(t.type.name)}</span>`
+                        ).join('')}
+                    </div>
+                    <div class="stats">
+                        <h3 style="margin-bottom: 20px; color: #333;">基础属性</h3>
+                        ${pokemon.stats.map(stat => `
+                            <div class="stat-row">
+                                <span class="stat-name">${getStatName(stat.stat.name)}</span>
+                                <div class="stat-bar">
+                                    <div class="stat-fill" style="width: ${(stat.base_stat / 255) * 100}%; background: ${getStatColor(stat.stat.name)}"></div>
+                                </div>
+                                <span class="stat-value">${stat.base_stat}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
             </div>
         `;
     }
@@ -438,10 +594,12 @@ function handleSearch() {
         return;
     }
     
-    const filtered = allPokemon.filter(pokemon => 
-        pokemon.name.toLowerCase().includes(query) ||
-        String(pokemon.id).includes(query)
-    );
+    const filtered = allPokemon.filter(pokemon => {
+        const chineseName = getPokemonChineseName(pokemon);
+        return pokemon.name.toLowerCase().includes(query) ||
+               chineseName.includes(query) ||
+               String(pokemon.id).includes(query);
+    });
     
     pokemonGrid.innerHTML = '';
     if (filtered.length === 0) {
@@ -574,11 +732,12 @@ function renderFavorites() {
     favoritesList.innerHTML = favoritePokemon.map(pokemon => {
         const imageUrl = pokemon.sprites.other['official-artwork'].front_default || 
                          pokemon.sprites.front_default;
+        const chineseName = getPokemonChineseName(pokemon);
         return `
             <div class="favorite-item" onclick="showPokemonDetail(allPokemon.find(p => p.id === ${pokemon.id})); closeFavoritesSidebar();">
-                <img src="${imageUrl}" alt="${pokemon.name}">
+                <img src="${imageUrl}" alt="${chineseName}">
                 <div class="favorite-item-info">
-                    <h3>${pokemon.name}</h3>
+                    <h3>${chineseName}</h3>
                     <p>#${String(pokemon.id).padStart(3, '0')}</p>
                 </div>
                 <button class="remove-favorite" onclick="event.stopPropagation(); toggleFavorite(${pokemon.id}); renderFavorites();">✕</button>
@@ -636,11 +795,12 @@ function renderCompareView() {
                                  pokemon.sprites.front_default;
                 const total = pokemon.stats.reduce((sum, s) => sum + s.base_stat, 0);
                 const isWinner = (index === 0 && total1 > total2) || (index === 1 && total2 > total1);
+                const chineseName = getPokemonChineseName(pokemon);
                 
                 return `
                     <div class="compare-card">
-                        <img src="${imageUrl}" alt="${pokemon.name}">
-                        <h3 style="text-transform: capitalize; margin-bottom: 10px;">${pokemon.name}</h3>
+                        <img src="${imageUrl}" alt="${chineseName}">
+                        <h3 style="text-transform: capitalize; margin-bottom: 10px;">${chineseName}</h3>
                         <div class="pokemon-types" style="justify-content: center;">
                             ${pokemon.types.map(t => 
                                 `<span class="type-badge type-${t.type.name}">${getTypeName(t.type.name)}</span>`
