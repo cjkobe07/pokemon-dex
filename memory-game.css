@@ -371,8 +371,258 @@ body {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+    
     .game-header h1 {
         font-size: 32px;
+    }
+    
+    .game-info {
+        gap: 15px;
+    }
+    
+    .info-item {
+        padding: 12px 20px;
+        min-width: 100px;
+    }
+    
+    .info-item .value {
+        font-size: 22px;
+    }
+    
+    .difficulty-selector {
+        padding: 25px;
+    }
+    
+    .difficulty-selector h2 {
+        font-size: 24px;
+    }
+    
+    .difficulty-buttons {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .difficulty-btn {
+        padding: 20px;
+    }
+    
+    .difficulty-btn .emoji {
+        font-size: 36px;
+    }
+    
+    .difficulty-btn .name {
+        font-size: 20px;
+    }
+    
+    .card {
+        width: 100px;
+        height: 125px;
+    }
+    
+    .card-front {
+        font-size: 40px;
+    }
+    
+    .card-back .pokemon-name {
+        font-size: 11px;
+    }
+    
+    .game-board {
+        gap: 10px;
+        padding: 15px;
+    }
+    
+    .victory-content {
+        padding: 30px;
+        margin: 15% auto;
+    }
+    
+    .victory-emoji {
+        font-size: 60px;
+    }
+    
+    .victory-content h2 {
+        font-size: 28px;
+    }
+    
+    .victory-stats {
+        gap: 15px;
+    }
+    
+    .victory-stats .stat {
+        padding: 15px;
+    }
+    
+    .stat-value {
+        font-size: 20px;
+    }
+}
+
+/* 小屏幕手机 */
+@media (max-width: 480px) {
+    .game-header h1 {
+        font-size: 24px;
+    }
+    
+    .back-btn {
+        padding: 8px 20px;
+        font-size: 14px;
+    }
+    
+    .game-info {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .info-item {
+        flex: 1;
+        min-width: 80px;
+        padding: 10px 15px;
+    }
+    
+    .info-item .label {
+        font-size: 12px;
+    }
+    
+    .info-item .value {
+        font-size: 18px;
+    }
+    
+    .difficulty-selector {
+        padding: 20px;
+    }
+    
+    .difficulty-selector h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .difficulty-buttons {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    
+    .difficulty-btn {
+        padding: 15px;
+    }
+    
+    .difficulty-btn .emoji {
+        font-size: 28px;
+    }
+    
+    .difficulty-btn .name {
+        font-size: 16px;
+    }
+    
+    .difficulty-btn .desc {
+        font-size: 11px;
+    }
+    
+    .card {
+        width: 70px;
+        height: 90px;
+    }
+    
+    .card-front {
+        font-size: 28px;
+    }
+    
+    .card-back img {
+        width: 90%;
+        height: 65%;
+    }
+    
+    .card-back .pokemon-name {
+        font-size: 9px;
+    }
+    
+    .game-board {
+        gap: 8px;
+        padding: 10px;
+    }
+    
+    .control-btn {
+        padding: 12px 25px;
+        font-size: 14px;
+    }
+    
+    .victory-content {
+        padding: 25px;
+        margin: 20% 5%;
+    }
+    
+    .victory-emoji {
+        font-size: 50px;
+    }
+    
+    .victory-content h2 {
+        font-size: 24px;
+    }
+    
+    .victory-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .victory-buttons {
+        flex-direction: column;
+    }
+    
+    .victory-btn {
+        width: 100%;
+        padding: 12px 25px;
+    }
+}
+
+/* 平板设备 */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .card {
+        width: 110px;
+        height: 140px;
+    }
+    
+    .game-board {
+        gap: 12px;
+    }
+}
+
+/* 大屏幕 */
+@media (min-width: 1200px) {
+    .card {
+        width: 130px;
+        height: 160px;
+    }
+    
+    .game-board {
+        gap: 20px;
+    }
+}
+
+/* 横屏手机 */
+@media (max-height: 500px) and (orientation: landscape) {
+    .game-header {
+        margin-bottom: 15px;
+    }
+    
+    .game-header h1 {
+        font-size: 24px;
+    }
+    
+    .game-info {
+        margin-bottom: 15px;
+    }
+    
+    .difficulty-selector {
+        padding: 20px;
+    }
+    
+    .difficulty-selector h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
     }
     
     .card {
@@ -380,24 +630,45 @@ body {
         height: 100px;
     }
     
-    .card-front {
-        font-size: 32px;
+    .victory-content {
+        margin: 5% auto;
+    }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+    .card {
+        cursor: default;
     }
     
-    .card-back .pokemon-name {
-        font-size: 10px;
+    .card:active {
+        transform: scale(0.95);
     }
     
-    .difficulty-buttons {
-        grid-template-columns: 1fr 1fr;
+    .difficulty-btn:active,
+    .control-btn:active,
+    .victory-btn:active {
+        transform: scale(0.95);
+    }
+}
+
+/* 减少动画 */
+@media (prefers-reduced-motion: reduce) {
+    .card-inner {
+        transition: none;
     }
     
-    .victory-stats {
-        grid-template-columns: 1fr;
+    .card.matched,
+    .card.wrong {
+        animation: none;
     }
     
-    .victory-buttons {
-        flex-direction: column;
+    .victory-emoji {
+        animation: none;
+    }
+    
+    .victory-content {
+        animation: none;
     }
 }
 

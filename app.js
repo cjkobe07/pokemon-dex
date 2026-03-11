@@ -116,10 +116,29 @@ function setupEventListeners() {
 // 获取宝可梦列表
 async function fetchPokemon() {
     try {
-        loadMoreBtn.disabled = true;
-        loadMoreBtn.textContent = '加载中...';
+        // 首次加载显示更好的加载提示
+        if (currentOffset === 0) {
+            pokemonGrid.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">正在连接PokéAPI...</p>
+                    <p style="margin-top: 10px; color: #999; font-size: 14px;">首次加载可能需要几秒钟</p>
+                </div>
+            `;
+        }
         
-        const response = await fetch(`${API_BASE}/pokemon?limit=${limit}&offset=${currentOffset}`);
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = '⏳ 加载中...';
+        
+        // 设置超时
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        
+        const response = await fetch(`${API_BASE}/pokemon?limit=${limit}&offset=${currentOffset}`, {
+            signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
         
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
@@ -127,9 +146,38 @@ async function fetchPokemon() {
         
         const data = await response.json();
         
-        const pokemonDetails = await Promise.all(
-            data.results.map(pokemon => fetchPokemonDetails(pokemon.url))
-        );
+        // 显示加载进度
+        pokemonGrid.innerHTML = `
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">正在加载 ${data.results.length} 只宝可梦...</p>
+                <p style="margin-top: 10px; color: #999; font-size: 14px;">获取详细数据中</p>
+            </div>
+        `;
+        
+        // 批量获取详情,显示进度
+        const pokemonDetails = [];
+        for (let i = 0; i < data.results.length; i++) {
+            try {
+                const detail = await fetchPokemonDetails(data.results[i].url);
+                pokemonDetails.push(detail);
+                
+                // 每5个更新一次进度
+                if ((i + 1) % 5 === 0 || i === data.results.length - 1) {
+                    pokemonGrid.innerHTML = `
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p style="margin-top: 20px; font-size: 18px; font-weight: 600;">已加载 ${i + 1}/${data.results.length} 只</p>
+                            <div style="margin-top: 15px; width: 200px; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden;">
+                                <div style="width: ${((i + 1) / data.results.length) * 100}%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: width 0.3s;"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.warn(`加载宝可梦 ${data.results[i].name} 失败:`, err);
+            }
+        }
         
         allPokemon = [...allPokemon, ...pokemonDetails];
         displayedPokemon = [...displayedPokemon, ...pokemonDetails];
@@ -142,29 +190,76 @@ async function fetchPokemon() {
         
         currentOffset += limit;
         loadMoreBtn.disabled = false;
-        loadMoreBtn.textContent = '加载更多';
+        loadMoreBtn.textContent = '📦 加载更多';
         
         if (!data.next) {
             loadMoreBtn.style.display = 'none';
         }
+        
+        // 首次加载成功提示
+        if (currentOffset === limit) {
+            console.log(`✅ 成功加载 ${pokemonDetails.length} 只宝可梦`);
+        }
+        
     } catch (error) {
         console.error('获取宝可梦数据失败:', error);
+        
+        let errorMessage = '加载失败';
+        let errorDetails = error.message;
+        let showRetry = true;
+        
+        if (error.name === 'AbortError') {
+            errorMessage = '请求超时';
+            errorDetails = 'API响应时间过长,请检查网络连接';
+        } else if (error.message.includes('Failed to fetch')) {
+            errorMessage = '网络连接失败';
+            errorDetails = '无法连接到PokéAPI,请检查网络';
+        }
+        
         pokemonGrid.innerHTML = `
             <div class="loading">
-                <p style="color: #ff4757; font-weight: 600;">❌ 加载失败</p>
-                <p style="margin-top: 10px;">${error.message}</p>
-                <p style="margin-top: 10px; color: #666;">可能的原因:</p>
-                <ul style="margin-top: 5px; color: #666; text-align: left; display: inline-block;">
-                    <li>网络连接问题</li>
-                    <li>API服务暂时不可用</li>
-                    <li>浏览器CORS限制</li>
+                <p style="color: #ff4757; font-weight: 600; font-size: 20px;">❌ ${errorMessage}</p>
+                <p style="margin-top: 15px; color: #666;">${errorDetails}</p>
+                <p style="margin-top: 20px; color: #999; font-size: 14px;">可能的原因:</p>
+                <ul style="margin-top: 10px; color: #666; text-align: left; display: inline-block; font-size: 14px;">
+                    <li>网络连接不稳定</li>
+                    <li>PokéAPI服务暂时繁忙</li>
+                    <li>浏览器防火墙限制</li>
                 </ul>
-                <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; border: none; border-radius: 10px; background: #667eea; color: white; cursor: pointer;">
-                    重新加载
-                </button>
+                ${showRetry ? `
+                    <div style="margin-top: 25px; display: flex; gap: 10px; justify-content: center;">
+                        <button onclick="fetchPokemon()" style="padding: 12px 25px; border: none; border-radius: 10px; background: #667eea; color: white; cursor: pointer; font-weight: 600;">
+                            🔄 重试
+                        </button>
+                        <button onclick="loadOfflineData()" style="padding: 12px 25px; border: 2px solid #667eea; border-radius: 10px; background: white; color: #667eea; cursor: pointer; font-weight: 600;">
+                            📱 离线演示
+                        </button>
+                    </div>
+                ` : ''}
             </div>
         `;
+        
+        loadMoreBtn.disabled = false;
+        loadMoreBtn.textContent = '🔄 重试';
     }
+}
+
+// 离线演示数据
+function loadOfflineData() {
+    const offlinePokemon = [
+        { id: 1, name: 'bulbasaur', sprites: { other: { 'official-artwork': { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png' } }, front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png' }, types: [{ type: { name: 'grass' } }, { type: { name: 'poison' } }], stats: [{ base_stat: 45, stat: { name: 'hp' } }, { base_stat: 49, stat: { name: 'attack' } }, { base_stat: 49, stat: { name: 'defense' } }, { base_stat: 65, stat: { name: 'special-attack' } }, { base_stat: 65, stat: { name: 'special-defense' } }, { base_stat: 45, stat: { name: 'speed' } }], species: { url: '' } },
+        { id: 4, name: 'charmander', sprites: { other: { 'official-artwork': { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png' } }, front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png' }, types: [{ type: { name: 'fire' } }], stats: [{ base_stat: 39, stat: { name: 'hp' } }, { base_stat: 52, stat: { name: 'attack' } }, { base_stat: 43, stat: { name: 'defense' } }, { base_stat: 60, stat: { name: 'special-attack' } }, { base_stat: 50, stat: { name: 'special-defense' } }, { base_stat: 65, stat: { name: 'speed' } }], species: { url: '' } },
+        { id: 7, name: 'squirtle', sprites: { other: { 'official-artwork': { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png' } }, front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png' }, types: [{ type: { name: 'water' } }], stats: [{ base_stat: 44, stat: { name: 'hp' } }, { base_stat: 48, stat: { name: 'attack' } }, { base_stat: 65, stat: { name: 'defense' } }, { base_stat: 50, stat: { name: 'special-attack' } }, { base_stat: 64, stat: { name: 'special-defense' } }, { base_stat: 43, stat: { name: 'speed' } }], species: { url: '' } },
+        { id: 25, name: 'pikachu', sprites: { other: { 'official-artwork': { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png' } }, front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png' }, types: [{ type: { name: 'electric' } }], stats: [{ base_stat: 35, stat: { name: 'hp' } }, { base_stat: 55, stat: { name: 'attack' } }, { base_stat: 40, stat: { name: 'defense' } }, { base_stat: 50, stat: { name: 'special-attack' } }, { base_stat: 50, stat: { name: 'special-defense' } }, { base_stat: 90, stat: { name: 'speed' } }], species: { url: '' } },
+        { id: 6, name: 'charizard', sprites: { other: { 'official-artwork': { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png' } }, front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png' }, types: [{ type: { name: 'fire' } }, { type: { name: 'flying' } }], stats: [{ base_stat: 78, stat: { name: 'hp' } }, { base_stat: 84, stat: { name: 'attack' } }, { base_stat: 78, stat: { name: 'defense' } }, { base_stat: 109, stat: { name: 'special-attack' } }, { base_stat: 85, stat: { name: 'special-defense' } }, { base_stat: 100, stat: { name: 'speed' } }], species: { url: '' } }
+    ];
+    
+    allPokemon = offlinePokemon;
+    displayedPokemon = offlinePokemon;
+    renderPokemon(offlinePokemon);
+    loadMoreBtn.style.display = 'none';
+    
+    console.log('📱 已加载离线演示数据');
 }
 
 // 获取宝可梦详细信息
