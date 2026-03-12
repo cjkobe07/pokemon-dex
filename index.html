@@ -29,18 +29,44 @@
             </div>
         </header>
 
-        <!-- 筛选器 -->
-        <div class="filters">
-            <button class="filter-btn active" data-type="all">全部</button>
-            <button class="filter-btn" data-type="fire">火</button>
-            <button class="filter-btn" data-type="water">水</button>
-            <button class="filter-btn" data-type="grass">草</button>
-            <button class="filter-btn" data-type="electric">电</button>
-            <button class="filter-btn" data-type="psychic">超能</button>
-            <button class="filter-btn" data-type="ice">冰</button>
-            <button class="filter-btn" data-type="dragon">龙</button>
-            <button class="filter-btn" data-type="dark">恶</button>
-            <button class="filter-btn" data-type="fairy">妖精</button>
+        <!-- 功能按钮栏 -->
+        <div class="action-bar">
+            <div class="filters">
+                <button class="filter-btn active" data-type="all">全部</button>
+                <button class="filter-btn" data-type="normal">一般</button>
+                <button class="filter-btn" data-type="fire">火</button>
+                <button class="filter-btn" data-type="water">水</button>
+                <button class="filter-btn" data-type="grass">草</button>
+                <button class="filter-btn" data-type="electric">电</button>
+                <button class="filter-btn" data-type="ice">冰</button>
+                <button class="filter-btn" data-type="fighting">格斗</button>
+                <button class="filter-btn" data-type="poison">毒</button>
+                <button class="filter-btn" data-type="ground">地面</button>
+                <button class="filter-btn" data-type="flying">飞行</button>
+                <button class="filter-btn" data-type="psychic">超能</button>
+                <button class="filter-btn" data-type="bug">虫</button>
+                <button class="filter-btn" data-type="rock">岩石</button>
+                <button class="filter-btn" data-type="ghost">幽灵</button>
+                <button class="filter-btn" data-type="dragon">龙</button>
+                <button class="filter-btn" data-type="dark">恶</button>
+                <button class="filter-btn" data-type="steel">钢</button>
+                <button class="filter-btn" data-type="fairy">妖精</button>
+            </div>
+            <div class="action-buttons">
+                <button id="favoritesBtn" class="action-btn">
+                    <span>❤️</span>
+                    <span>收藏</span>
+                    <span id="favoriteCount" class="badge">0</span>
+                </button>
+                <button id="compareBtn" class="action-btn">
+                    <span>⚔️</span>
+                    <span>对比</span>
+                </button>
+                <button id="themeToggle" class="action-btn">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">夜间</span>
+                </button>
+            </div>
         </div>
 
         <!-- 宝可梦卡片网格 -->

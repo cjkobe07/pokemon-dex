@@ -131,12 +131,20 @@ body {
 }
 
 /* 筛选器 */
+.action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
 .filters {
     display: flex;
     gap: 10px;
-    margin-bottom: 30px;
     flex-wrap: wrap;
-    justify-content: center;
+    flex: 1;
 }
 
 .filter-btn {
@@ -539,21 +547,23 @@ body {
         padding-bottom: 10px;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
+        order: 2;
     }
     
     .filters::-webkit-scrollbar {
         display: none;
     }
     
+    .action-buttons {
+        width: 100%;
+        justify-content: space-between;
+        order: 1;
+    }
+    
     .filter-btn {
         flex-shrink: 0;
         padding: 8px 16px;
         font-size: 14px;
-    }
-    
-    .action-buttons {
-        width: 100%;
-        justify-content: space-between;
     }
     
     .action-btn {
@@ -815,6 +825,7 @@ body {
 .action-buttons {
     display: flex;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .action-btn {
